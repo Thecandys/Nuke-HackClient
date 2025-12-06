@@ -1,0 +1,71 @@
+package com.superpowers.mod;
+
+import net.minecraft.entity.TntEntity;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+public class NukeCommand {
+    
+    public static void executeStab(ServerCommandSource source) {
+        if (source.getEntity() instanceof ServerPlayerEntity player) {
+            World world = player.getWorld();
+            
+            // Get target position (where player is looking)
+            HitResult hitResult = player.raycast(200.0, 0.0f, false);
+            Vec3d targetPos = hitResult.getPos();
+            
+            // Spawn TNT rain from sky
+            for (int i = 0; i < 300; i++) {
+                double offsetX = (Math.random() - 0.5) * 2;
+                double offsetZ = (Math.random() - 0.5) * 2;
+                
+                TntEntity tnt = new TntEntity(world, 
+                    targetPos.x + offsetX, 
+                    targetPos.y + 50 + (Math.random() * 20), 
+                    targetPos.z + offsetZ);
+                
+                tnt.setFuse(20);
+                // Add extreme downward velocity
+                tnt.setVelocity(0, -10.0, 0);
+                world.spawnEntity(tnt);
+            }
+            
+            player.sendMessage(Text.literal("§c§l⚠ ORBITAL STRIKE STAB INCOMING! ⚠"), false);
+        }
+    }
+    
+    public static void executeSpread(ServerCommandSource source) {
+        if (source.getEntity() instanceof ServerPlayerEntity player) {
+            World world = player.getWorld();
+            
+            // Get center position
+            HitResult hitResult = player.raycast(200.0, 0.0f, false);
+            Vec3d centerPos = hitResult.getPos();
+            
+            // Spawn TNT in 100 block radius
+            for (int i = 0; i < 500; i++) {
+                double angle = Math.random() * Math.PI * 2;
+                double distance = Math.random() * 100;
+                
+                double offsetX = Math.cos(angle) * distance;
+                double offsetZ = Math.sin(angle) * distance;
+                
+                TntEntity tnt = new TntEntity(world,
+                    centerPos.x + offsetX,
+                    centerPos.y + 50 + (Math.random() * 30),
+                    centerPos.z + offsetZ);
+                
+                tnt.setFuse(20);
+                // Add extreme downward velocity
+                tnt.setVelocity(0, -10.0, 0);
+                world.spawnEntity(tnt);
+            }
+            
+            player.sendMessage(Text.literal("§c§l⚠ ORBITAL STRIKE SPREAD INCOMING! ⚠"), false);
+        }
+    }
+}
